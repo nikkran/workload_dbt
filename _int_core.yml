@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: int_engagements
+    description: >
+      Advisor Session engagements in scope (in account management, recent or archive, hidden ones
+      included, created on/after workload_engagement_start_date), with their creation time. One row per engagement.
+    config:
+      materialized: table
+      dist: all
+      sort: engagement_id
+    columns:
+      - name: engagement_id
+        data_tests: [unique, not_null]
+      - name: engagement_created_utc
+        data_tests: [not_null]
+
+  - name: int_prospect_engagements
+    description: "Prospects of in-scope engagements with their angle_id (null when the prospect has none). prospect_id as varchar (the key all workload events use)."
+    columns:
+      - name: prospect_id
+        data_tests: [unique, not_null]   # the mart joins every event on it: a duplicate would double the event
+
+  - name: int_hris_staffer_months
+    description: "One row per mail x month present in HRIS, with the timezone of the staffer's office (Europe/Lisbon when unmapped). Used for the hris_hit flag and local block times."
+    data_tests:
+      - unique:
+          column_name: "(mail || '|' || period_month::varchar)"   # the mart left-joins on it: a duplicate would double events
+
+  - name: int_staffer_name_map
+    description: "Lower-cased full name -> mail, for Dialer rings / TXT without a Dialer user pk."
+
+  - name: int_advisor_social_handles
+    description: "Hub advisors with a normalised Social handle (join key for person locator requests)."

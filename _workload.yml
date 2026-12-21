@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: workload_blocks_15min
+    description: >
+      Workload per 15-minute block (UTC) x agent x Advisor Session engagement x angle, for every
+      block from engagement creation onwards (no upper limit). An agent's quarter-hour is split across every
+      in-scope engagement x angle touched in that block, proportionally to weighted activities. Incremental
+      (delete+insert on block_date): each run rebuilds the last workload_reprocess_days days.
+    data_tests:
+      - unique:
+          column_name: "(block_utc::varchar || '|' || coalesce(agent_email, '') || '|' || engagement_id::varchar || '|' || coalesce(angle_id::varchar, ''))"
+          config:
+            where: "block_date >= dateadd(day, -{{ var('workload_reprocess_days') }}, current_date)"   # only the rebuilt days
+    columns:
+      - name: block_date
+        data_tests: [not_null]
+      - name: block_utc
+        description: "Start of the 15-minute block (UTC)."
+        data_tests: [not_null]
+      - name: block_local
+        description: "Start of the block in the agent's local time (agent_tz)."
+      - name: block_date_local
+        description: "Local date of the block (agent_tz)."
+      - name: block_hq
+        description: "Start of the block in HQ time (Europe/Lisbon), whatever the agent's timezone."
+      - name: agent_tz
+        description: "Agent's timezone from their HRIS office that month (int_hris_staffer_months). Europe/Lisbon when not in HRIS."
+        data_tests: [not_null]
+      - name: agent_email
+        description: "Agent (lower-cased mail). Can be null for person locator accounts without an mail."
+      - name: in_hris
+        description: "1 if the mail exists in HRIS that month, else 0."
+      - name: engagement_id
+        data_tests: [not_null]
+      - name: angle_id
+        description: "Angle of the prospect the activity was on (hub_ops.angles.pk). Null for prospects without a angle."
+      - name: engagement_created_utc
+        description: "Engagement creation time (UTC). Only blocks overlapping or after it are kept."
+      - name: workload_hours
+        description: "Share of the agent's 0.25h block attributed to this engagement."
+        data_tests: [not_null]
+      - name: n_steps
+        description: >
+          Number of steps the agent took on this engagement x angle in the block (sum of the
+          counts in `steps`). A ring counts once per ring minute; a ring / TXT mapped to several
+          prospects of the same engagement x angle counts once.
+        data_tests: [not_null]
+      - name: steps
+        description: >
+          What the agent did on this engagement x angle in the block, as 'action_kind:count'
+          pairs, most frequent first, e.g. 'ring_minutes:15, txt_sent:2, prospect_created:1'. Types:
+          ring_minutes, txt_sent, prospect_created, presented, meeting_created, meeting_starts,
+          mail_dispatched, vetting_reply, remark_created, offer, person_locator_request.
+        data_tests: [not_null]
+      - name: steps_detail
+        description: >
+          Every action in the block on this engagement x angle, in time order, with its HQ time
+          (Europe/Lisbon, HH24:MI:SS; the date is that of block_hq), e.g.
+          '10:02:13 prospect_created, 10:05:44 txt_sent, 10:06:30-10:14:01 ring'. A ring shows the start
+          and end of its part inside the block; ticks more than ~1 minute apart are separate rings, so
+          back-to-back rings may show as one.
+        data_tests: [not_null]
+      - name: refreshed_at
+        description: "When the row was last (re)built."

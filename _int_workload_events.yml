@@ -1,0 +1,54 @@
+version: 2
+
+# All models here are incremental (delete+insert on evt_day, see dbt_project.yml) and share
+# the columns email, at_utc, evt_day, action_kind, prospect_id, weight. Daily runs rebuild the last workload_reprocess_days days; see macros/workload_window.sql.
+
+models:
+  - name: int_workload_events__dialer_rings
+    description: "Dialer ring ticks (start + one per minute) x mapped prospect, share_wt 1/prospects of the ring. Unmapped rings keep a null prospect_id."
+    columns:
+      - name: evt_day
+        data_tests: [not_null]
+
+  - name: int_workload_events__dialer_txt
+    description: "Outgoing Dialer TXT x mapped prospect, share_wt 1/prospects of the post. Unmapped posts keep a null prospect_id."
+    columns:
+      - name: evt_day
+        data_tests: [not_null]
+
+  - name: int_workload_events__hub
+    description: "Hub steps: prospect created, presented, meeting created, mail sent, vetting reply, remark (prospect remarks only)."
+    columns:
+      - name: evt_day
+        data_tests: [not_null]
+      - name: action_kind
+        data_tests:
+          - accepted_values:
+              values: ['prospect_created', 'presented', 'meeting_created', 'meeting_starts', 'mail_dispatched', 'vetting_reply', 'remark_created']
+
+  - name: int_workload_events__offers
+    description: "Offers, each matched to one prospect of an in-scope engagement (see pick_rule)."
+    columns:
+      - name: offer_id
+        data_tests: [unique]          # one event per offer
+
+  - name: int_workload_events__person_locator
+    description: >
+      Person locator lookups, one event per person request, from person_asks and provider_calls
+      combined (full outer join on person_ask_id, so a lookup found in both counts once; the
+      provider rings of a lookup collapse into one event). Mapped to the closest-in-time prospect
+      (in-scope engagement) of the looked-up advisor, created by the same user. Unmapped requests keep
+      a null prospect_id.
+    columns:
+      - name: evt_day
+        data_tests: [not_null]
+      - name: pl_ask_id
+        description: "person_ask_id, or 'api-<provider_call_id>' for a provider ring without one."
+        data_tests: [unique, not_null]   # one event per lookup
+      - name: ask_origin
+        description: "Where the lookup was found: both, person_asks (no provider ring) or provider_calls (lookup no longer in person_asks, which keeps ~3 months)."
+        data_tests:
+          - accepted_values:
+              values: ['both', 'person_asks', 'provider_calls']
+      - name: n_provider_calls
+        description: "Provider rings behind the lookup (0 when found only in person_asks). Informational; the lookup counts once."

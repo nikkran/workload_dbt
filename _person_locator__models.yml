@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg_person_locator__person_asks
+    description: "Person locator lookups made by a user (one per lookup, with its person_id), creation_ts converted from Lisbon time to UTC (asked_ts_utc)."
+    columns:
+      - name: person_ask_id
+        data_tests: [unique, not_null]
+  - name: stg_person_locator__provider_calls
+    description: "Provider API rings behind a person request (0..n per request), with creation_ts converted from Lisbon time to UTC (asked_ts_utc)."
+  - name: stg_person_locator__accounts
+    description: "Person locator accounts with lower-cased mail."
+  - name: stg_person_locator__person_links
+    description: "Person <- last person request. Fallback person mapping for lookups no longer in person_asks."
+  - name: stg_person_locator__person_links_backup
+    description: "Restored person details (second fallback when person_links has no row)."
+  - name: stg_person_locator__persons
+    description: "Persons with their Social profile URL."

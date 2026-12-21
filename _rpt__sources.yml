@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: rpt
+    database: warehouse
+    schema: rpt
+    tables:
+      - name: hris_staff_monthly_snapshot
+        description: "HRIS staffers, one row per staffer x month snapshot."
+      - name: map_dialer_missing_staffers
+        description: "Manual map from Dialer caller names (rings without acct_id) to staffer names."
+      - name: book_snapshot_recent
+        description: "Account management daily snapshot, last 2 calendar years; used for the engagement profile (customer group, country, practice area, kind)."
+      - name: book_snapshot_archive
+        description: "Account management daily snapshot, 2 to 7 years back (same columns as book_snapshot_recent, no overlap with it)."
+      - name: map_dialer_ring_prospect
+        description: "Dialer ring -> prospect mapping (a ring can map to several prospects)."
+      - name: map_dialer_txt_prospect
+        description: >
+          Dialer TXT -> prospect mapping (legacy table, same one the original query used).
+          The dialer_txt_dbt engagement now writes warehouse.dialer_txt_dbt.map_dialer_txt_prospect; switch the
+          schema here once the legacy table stops being updated.

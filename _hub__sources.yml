@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: hub_ops
+    database: warehouse
+    schema: hub_ops
+    tables:
+      - name: engagements
+      - name: prospects
+      - name: meetings
+      - name: outgoing_dispatches
+      - name: vetting_replies
+      - name: remarks
+      - name: customer_prospect_asks
+
+  - name: hub_hr
+    database: warehouse
+    schema: hub_hr
+    tables:
+      - name: staffers
+
+  - name: hub_crm
+    database: warehouse
+    schema: hub_crm
+    tables:
+      - name: offers
+      - name: advisors

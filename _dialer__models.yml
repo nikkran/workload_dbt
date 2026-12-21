@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_dialer__ring_log
+    description: "Dialer rings (UTC). Common-area tels and Dialer Events excluded."
+  - name: stg_dialer__accounts
+    description: "Dialer accounts with lower-cased mail."
+  - name: stg_dialer__txt_posts
+    description: "Dialer TXT posts (UTC), only the sender columns needed for workload. Deduplicated (the source repeats some posts)."
+    columns:
+      - name: post_id
+        data_tests: [unique, not_null]

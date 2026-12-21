@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: stg_rpt__hris_staffer_months
+    description: "HRIS staffer snapshots: lower-cased mail and full name, snapshot month."
+  - name: stg_rpt__dialer_missing_staffers
+    description: "Dialer caller name -> mapped staffer name."
+  - name: stg_rpt__book_engagements
+    description: "Advisor Session forecast rows of book_snapshot_recent (one row per engagement x day)."
+  - name: stg_rpt__dialer_ring_prospects
+    description: "Distinct ring -> prospect pairs. prospect_id as varchar."
+  - name: stg_rpt__dialer_txt_prospects
+    description: "Distinct TXT post -> prospect pairs. prospect_id as varchar."

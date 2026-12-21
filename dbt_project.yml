@@ -1,0 +1,52 @@
+name: 'workload_forecast_dbt'
+version: '1.0.0'
+profile: 'workload_forecast_dbt'
+require-dbt-version: [">=1.9.0", "<2.0.0"]
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # --- scope -------------------------------------------------------------
+  workload_engagement_start_date: '2019-01-01'   # engagements created on/after this date (2019-01-01 = all engagements; the first one is 2019-01-02)
+
+  # --- incremental behaviour ----------------------------------------------
+  workload_reprocess_days: 21                 # daily runs rebuild the last N days of events (late mappings, late presentations)
+
+  # --- manual backfill (leave null in production) ---------------------------
+  # Restrict the incremental event models to [from, to) — dates, 'YYYY-MM-DD'.
+  # Used to backfill history in chunks, see README.
+  workload_window_from: null
+  workload_window_to: null
+
+models:
+  workload_forecast_dbt:
+    staging:
+      +materialized: view
+      +bind: false               # late-binding: cross-database sources and rebuilt upstream tables don't break the views
+    intermediate:
+      +materialized: view
+      +bind: false
+      workload_events:             # one incremental table per workload source, same columns, replaced by day
+        +materialized: incremental
+        +incremental_strategy: delete+insert
+        +unique_key: evt_day
+        +on_schema_change: fail
+        +dist: even
+        +sort: ['evt_day', 'at_utc']
+    marts:
+      +materialized: table
+
+on-run-end:
+  - 'GRANT USAGE ON SCHEMA {{ target.schema }} TO ROLE "analyst_role"'
+  - 'GRANT USAGE ON SCHEMA {{ target.schema }} TO "orchestrator_role"'
+  - 'GRANT CREATE ON SCHEMA {{ target.schema }} TO "orchestrator_role"'
+  - 'GRANT CREATE ON SCHEMA {{ target.schema }} TO ROLE "analyst_role"'
+  - 'GRANT SELECT ON ALL TABLES IN SCHEMA {{ target.schema }} TO ROLE "analyst_role"'
+  - 'GRANT SELECT ON ALL TABLES IN SCHEMA {{ target.schema }} TO "orchestrator_role"'

@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: person_locator
+    database: warehouse_locator_db
+    schema: person_locator
+    tables:
+      - name: provider_calls
+        description: "Person locator lookups. creation_ts is stored in Lisbon local time."
+      - name: accounts
+      - name: person_links
+      - name: person_links_backup
+      - name: persons
+      - name: person_asks
+        description: "Person locator lookups made by a user. creation_ts is stored in Lisbon local time."

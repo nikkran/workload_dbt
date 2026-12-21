@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_hub_ops__engagements
+    description: "Engagements. pk renamed to engagement_id. Timestamps are UTC."
+  - name: stg_hub_ops__prospects
+    description: "Prospects. pk renamed to prospect_id. angle_id is hub_ops.angles.pk."
+  - name: stg_hub_ops__meetings
+    description: "Meetings. pk renamed to meeting_id."
+  - name: stg_hub_ops__outgoing_communications
+    description: "Outgoing mails. target_ref_id is the prospect pk."
+  - name: stg_hub_ops__vetting_replies
+    description: "Vetting replies per prospect."
+  - name: stg_hub_ops__remarks
+    description: "Remarks. obj_ref_id is the pk of the obj_kind (prospect, engagement, ...) named in obj_kind."
+  - name: stg_hub_hr__staffers
+    description: "Hub staffers with lower-cased mail."
+  - name: stg_hub_crm__offers
+    description: "Advisor offers. pk renamed to offer_id."
+  - name: stg_hub_crm__advisors
+    description: "Advisors with their Social URL."

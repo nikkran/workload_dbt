@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: dialer
+    database: warehouse_raw
+    schema: dialer
+    tables:
+      - name: ring_log
+        loaded_at_field: "event_raw_ts::timestamp"
+        freshness:
+          warn_after: {count: 2, period: day}
+      - name: accounts
+      - name: txt_event_log
+        loaded_at_field: "event_raw_ts::timestamp"
+        freshness:
+          warn_after: {count: 2, period: day}

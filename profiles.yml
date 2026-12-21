@@ -1,0 +1,27 @@
+workload_forecast_dbt:
+  target: dev            # local runs default to dev; the Airflow DAG passes target "default" explicitly
+  outputs:
+    default:             # PRODUCTION. Name kept as "default" for the platform template.
+      type: redshift
+      method: iam
+      cluster_id: analytics-cluster
+      host: analytics-cluster.000000000000.eu-central-1.redshift-serverless.amazonaws.com
+      user: ignored_still_required
+      autocreate: false
+      region: eu-central-1
+      dbname: warehouse
+      schema: workload_forecast_dbt
+      port: 5439
+      threads: 4
+    dev:
+      type: redshift
+      method: iam
+      cluster_id: analytics-cluster
+      host: analytics-cluster.000000000000.eu-central-1.redshift-serverless.amazonaws.com
+      user: ignored_still_required
+      autocreate: false
+      region: eu-central-1
+      dbname: warehouse
+      schema: "{{ env_var('DBT_DEV_SCHEMA', 'workload_forecast_dbt_dev') }}"
+      port: 5439
+      threads: 4
